@@ -69,4 +69,14 @@ This is an educational project, not a production service. Passwords use an unsal
 
 ## Credits
 
-Developed collaboratively as a university group assignment. Taylan Can Kıran participated in the project. Retain credits for other contributors and confirm teammate permission and rights to included assets before public distribution. Third-party library license notices remain in `wwwroot/lib/`.
+Developed collaboratively as a university group assignment. Taylan Can Kıran participated in the project. Retain credits for other contributors and 
+confirm teammate permission and rights to included assets before public distribution. Third-party library license notices remain in `wwwroot/lib/`.
+
+## Contributions
+
+This project was developed as part of a university group assignment.
+
+I contributed to the majority of the application, including its 
+implementation and database integration.
+
+**Developer:** Taylan Can Kıran
