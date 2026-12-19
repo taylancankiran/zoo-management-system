@@ -1,0 +1,25 @@
+@using ZooManagement.Models
+@model IEnumerable<FeedingSchedule>
+@{ ViewData["Title"] = "Feeding Schedules"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div style="padding:2rem; max-width:1400px; margin:0 auto;">
+    <div class="page-header fade-in"><h1>🍖 Feeding Schedules</h1><p>Daily feeding times for animals</p></div>
+    <div class="card fade-in">
+        <div class="card-body table-responsive">
+            <table>
+                <thead><tr><th>Animal</th><th>Species</th><th>Feeding Time</th><th>Food Type</th></tr></thead>
+                <tbody>
+                    @foreach (var f in Model)
+                    {
+                        <tr>
+                            <td><strong>@f.Animal?.Name</strong></td>
+                            <td><span class="badge badge-info">@f.Animal?.Species</span></td>
+                            <td>🕐 @f.FeedingTime.ToString(@"hh\:mm")</td>
+                            <td>@f.FoodType</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

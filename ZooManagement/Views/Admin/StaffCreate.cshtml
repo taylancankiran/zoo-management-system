@@ -1,0 +1,43 @@
+@using ZooManagement.Models
+@model Staff
+@{ ViewData["Title"] = "Add Staff"; Layout = "~/Views/Shared/_Layout.cshtml"; var teams = ViewBag.Teams as List<Team>; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+    <div class="main-content">
+        <div class="page-header fade-in"><h1>+ New Staff</h1></div>
+        <div class="card fade-in" style="max-width:550px;">
+            <div class="card-body">
+                <form asp-action="StaffCreate" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="All" class="alert alert-danger"></div>
+                    <div class="form-group"><label asp-for="FirstName" class="form-label"></label><input asp-for="FirstName" class="form-control" /><span asp-validation-for="FirstName" class="text-danger"></span></div>
+                    <div class="form-group"><label asp-for="LastName" class="form-label"></label><input asp-for="LastName" class="form-control" /><span asp-validation-for="LastName" class="text-danger"></span></div>
+                    <div class="form-group"><label asp-for="ContactInfo" class="form-label"></label><input asp-for="ContactInfo" class="form-control" /></div>
+                    <div class="form-group">
+                        <label asp-for="Role" class="form-label"></label>
+                        <select asp-for="Role" class="form-control" size="6" style="height:auto;">
+                            <option value="">-- Select Role --</option>
+                            <option value="Keeper">🐾 Keeper</option>
+                            <option value="Caretaker">🧑‍🌾 Caretaker</option>
+                            <option value="Veterinarian">👨‍⚕️ Veterinarian</option>
+                            <option value="Cleaner">🧹 Cleaner</option>
+                            <option value="Security">🛡️ Security</option>
+                            <option value="Guide">🎤 Guide</option>
+                            <option value="Driver">🚌 Driver</option>
+                        </select>
+                        <span asp-validation-for="Role" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="TeamID" class="form-label"></label>
+                        <select asp-for="TeamID" class="form-control">
+                            <option value="">-- Select Team (Optional) --</option>
+                            @if (teams != null) { @foreach (var t in teams) { <option value="@t.TeamID">@t.ResponsibleSpecies</option> } }
+                        </select>
+                    </div>
+                    <div class="d-flex gap-1"><button type="submit" class="btn btn-primary">💾 Save</button><a asp-action="Staff" class="btn btn-secondary">Cancel</a></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

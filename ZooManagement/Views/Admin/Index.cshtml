@@ -1,0 +1,155 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+
+    <div class="main-content">
+        <div class="page-header fade-in">
+            <h1>📊 Dashboard</h1>
+            <p>Zoo Management System – Overview</p>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="stats-grid fade-in">
+            <div class="stat-card">
+                <span class="stat-icon">🏠</span>
+                <div class="stat-value">@ViewBag.EnclosureCount</div>
+                <div class="stat-label">Enclosures</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">🐾</span>
+                <div class="stat-value">@ViewBag.AnimalCount</div>
+                <div class="stat-label">Animals</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">🤝</span>
+                <div class="stat-value">@ViewBag.TeamCount</div>
+                <div class="stat-label">Teams</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">👤</span>
+                <div class="stat-value">@ViewBag.StaffCount</div>
+                <div class="stat-label">Staff</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">🎟️</span>
+                <div class="stat-value">@ViewBag.VisitorCount</div>
+                <div class="stat-label">Visitors</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">📅</span>
+                <div class="stat-value">@ViewBag.VisitCount</div>
+                <div class="stat-label">Visits</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">👥</span>
+                <div class="stat-value">@ViewBag.UserCount</div>
+                <div class="stat-label">Members</div>
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
+
+            <!-- Animal Count by Species -->
+            <div class="card fade-in">
+                <div class="card-header">
+                    <span class="card-title">🐾 Animal Count by Species</span>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.SpeciesData != null)
+                    {
+                        @foreach (var item in ViewBag.SpeciesData)
+                        {
+                            <div style="margin-bottom:.75rem;">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:.3rem;font-size:.85rem;">
+                                    <span>@item.Species</span>
+                                    <span style="color:var(--accent);font-weight:700;">@item.Count</span>
+                                </div>
+                                <div style="background:rgba(255,255,255,0.06);border-radius:9999px;height:6px;overflow:hidden;">
+                                    <div style="background:linear-gradient(90deg,var(--accent),var(--accent2));height:100%;width:@(Math.Min(item.Count * 20, 100))%;border-radius:9999px;transition:.4s;"></div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+            <!-- Most Cared Species -->
+            <div class="card fade-in">
+                <div class="card-header">
+                    <span class="card-title">🏥 Most Cared Species</span>
+                </div>
+                <div class="card-body" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:150px;">
+                    @if (ViewBag.MostCaredSpecies != null)
+                    {
+                        <div style="font-size:3rem;margin-bottom:.75rem;">🏆</div>
+                        <div style="font-size:1.5rem;font-weight:800;color:var(--accent);">@ViewBag.MostCaredSpecies.Species</div>
+                        <div class="text-muted text-sm">@ViewBag.MostCaredSpecies.Count medical records</div>
+                    }
+                    else
+                    {
+                        <div class="text-muted">No records yet</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Gate Entries (Requested by user) -->
+        <div class="card fade-in" style="margin-bottom:1.5rem;">
+            <div class="card-header">
+                <span class="card-title">🎟️ Recent Gate Entries</span>
+                <a asp-action="GateControl" class="text-sm" style="color:var(--accent); text-decoration:none;">View All →</a>
+            </div>
+            <div class="card-body table-responsive">
+                @{ var recentEntries = ViewBag.RecentGateEntries as List<ZooManagement.Models.GateEntry>; }
+                @if (recentEntries != null && recentEntries.Any())
+                {
+                    <table class="text-sm">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Enclosure</th>
+                                <th>Entry Time</th>
+                                <th>Checked In By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var entry in recentEntries)
+                            {
+                                <tr>
+                                    <td><strong>@entry.Appointment?.User?.Username</strong></td>
+                                    <td>@entry.Appointment?.Enclosure?.SpeciesType</td>
+                                    <td>@entry.EntryTime.ToString("HH:mm:ss")</td>
+                                    <td><span class="badge badge-info">@entry.CheckedInBy</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <p class="text-muted text-center" style="padding:1rem;">No entry records found today.</p>
+                }
+            </div>
+        </div>
+
+        <!-- Quick Access -->
+        <div class="card fade-in">
+            <div class="card-header"><span class="card-title">⚡ Quick Access</span></div>
+            <div class="card-body" style="display:flex;flex-wrap:wrap;gap:.75rem;">
+                <a asp-action="EnclosureCreate" class="btn btn-primary">+ Add Enclosure</a>
+                <a asp-action="AnimalCreate"    class="btn btn-primary">+ Add Animal</a>
+                <a asp-action="TeamCreate"      class="btn btn-primary">+ Add Team</a>
+                <a asp-action="StaffCreate"     class="btn btn-primary">+ Add Staff</a>
+                <a asp-action="VisitorCreate"   class="btn btn-primary">+ Add Visitor</a>
+                <a asp-action="MedicalCreate"   class="btn btn-primary">+ Add Med Record</a>
+                <a asp-action="FeedingCreate"   class="btn btn-primary">+ Add Feeding Sch.</a>
+                <a asp-action="GateControl"     class="btn btn-accent">🎫 Gate Control</a>
+                <a asp-action="Archive"         class="btn btn-secondary">🗂️ Archive</a>
+            </div>
+        </div>
+    </div>
+</div>

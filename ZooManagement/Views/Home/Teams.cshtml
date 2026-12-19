@@ -1,0 +1,25 @@
+@using ZooManagement.Models
+@model IEnumerable<Team>
+@{ ViewData["Title"] = "Teams"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div style="padding:2rem; max-width:1400px; margin:0 auto;">
+    <div class="page-header fade-in"><h1>👥 Caretaker Teams</h1><p>Species-based caretaker teams</p></div>
+    <div class="card fade-in">
+        <div class="card-body table-responsive">
+            <table>
+                <thead><tr><th>#</th><th>Responsible Species</th><th>Staff Count</th><th>Animal Count</th></tr></thead>
+                <tbody>
+                    @foreach (var t in Model)
+                    {
+                        <tr>
+                            <td>@t.TeamID</td>
+                            <td><strong>@t.ResponsibleSpecies</strong></td>
+                            <td><span class="badge badge-info">@t.StaffCount staff</span></td>
+                            <td><span class="badge badge-info">@t.AnimalCount animals</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,107 @@
+@using ZooManagement.Models
+@model IEnumerable<Appointment>
+@{ ViewData["Title"] = "My Appointments"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div style="padding:2rem; max-width:1200px; margin:0 auto;">
+    <div class="page-header d-flex justify-between align-center fade-in">
+        <div>
+            <h1>📋 My Appointments</h1>
+            <p>Track your visit appointments</p>
+        </div>
+        <a asp-action="BookAppointment" class="btn btn-primary">+ New Appointment</a>
+    </div>
+
+    <div class="card fade-in">
+        <div class="card-body table-responsive">
+            @if (Model.Any())
+            {
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Enclosure</th>
+                            <th>Species</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Size</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ var idx = 1; }
+                        @foreach (var a in Model)
+                        {
+                            var isPast = a.AppointmentDate < DateOnly.FromDateTime(DateTime.Today);
+                            var isCancelled = a.Status == "Cancelled";
+                            <tr style="@(isPast || isCancelled ? "opacity:0.5;" : "")">
+                                <td>@idx</td>
+                                <td><strong>@a.EnclosureCode</strong></td>
+                                <td>@(a.Enclosure?.SpeciesType ?? "–")</td>
+                                <td>@a.AppointmentDate.ToString("dd.MM.yyyy")</td>
+                                <td>@a.AppointmentTime.ToString(@"hh\:mm")</td>
+                                <td>@a.GroupSize people</td>
+                                <td>
+                                    @if (a.Status == "Approved")
+                                    {
+                                        <span class="badge badge-open">✅ @a.Status</span>
+                                    }
+                                    else if (a.Status == "Cancelled")
+                                    {
+                                        <span class="badge badge-closed">❌ @a.Status</span>
+                                    }
+                                    else if (a.Status == "Completed")
+                                    {
+                                        <span class="badge badge-info">🏁 Completed</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-warning">⏳ Waiting</span>
+                                    }
+                                    
+                                    @if (a.IsPaid)
+                                    {
+                                        <br/><small style="color:var(--accent);">💰 Paid</small>
+                                    }
+                                    else if (a.Status != "Cancelled")
+                                    {
+                                        <br/><small class="text-danger">⚠️ Unpaid</small>
+                                    }
+                                </td>
+                                <td class="d-flex gap-1">
+                                    @if (!a.IsPaid && !isPast && !isCancelled && a.Status != "Completed")
+                                    {
+                                        <a href="/Home/Payment?id=@a.AppointmentID" class="btn btn-primary btn-sm">Pay</a>
+                                    }
+
+                                    @if (!isPast && !isCancelled && a.Status != "Completed")
+                                    {
+                                        <form asp-action="CancelAppointment" method="post" style="display:inline;"
+                                              onsubmit="return confirm('Are you sure you want to cancel the appointment?')">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@a.AppointmentID" />
+                                            <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted text-sm">–</span>
+                                    }
+                                </td>
+                            </tr>
+                            idx++;
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div style="text-align:center; padding:3rem;">
+                    <div style="font-size:3rem; margin-bottom:1rem;">📅</div>
+                    <p class="text-muted">You have no appointments yet.</p>
+                    <a asp-action="BookAppointment" class="btn btn-primary" style="margin-top:1rem;">Book Your First Appointment</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

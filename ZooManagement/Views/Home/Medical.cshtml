@@ -1,0 +1,26 @@
+@using ZooManagement.Models
+@model IEnumerable<MedicalRecord>
+@{ ViewData["Title"] = "Medical Records"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div style="padding:2rem; max-width:1400px; margin:0 auto;">
+    <div class="page-header fade-in"><h1>🏥 Medical Records</h1><p>Veterinary intervention history</p></div>
+    <div class="card fade-in">
+        <div class="card-body table-responsive">
+            <table>
+                <thead><tr><th>Animal</th><th>Species</th><th>Date</th><th>Description</th><th>Veterinarian</th></tr></thead>
+                <tbody>
+                    @foreach (var m in Model)
+                    {
+                        <tr>
+                            <td><strong>@m.Animal?.Name</strong></td>
+                            <td><span class="badge badge-info">@m.Animal?.Species</span></td>
+                            <td>📅 @m.InterventionDate.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@m.Description</td>
+                            <td>@(m.Staff != null ? $"{m.Staff.FirstName} {m.Staff.LastName}" : "–")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

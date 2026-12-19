@@ -1,0 +1,29 @@
+@using ZooManagement.Models
+@model IEnumerable<AppUser>
+@{ ViewData["Title"] = "Users"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+    <div class="main-content">
+        <div class="page-header fade-in"><h1>👥 Registered Users</h1><p>Users registered in the system</p></div>
+        <div class="card fade-in">
+            <div class="card-body table-responsive">
+                <table>
+                    <thead><tr><th>#</th><th>Username</th><th>Email</th><th>Registration Date</th><th>Role</th></tr></thead>
+                    <tbody>
+                        @foreach (var u in Model)
+                        {
+                            <tr>
+                                <td>@u.UserID</td>
+                                <td><strong>@u.Username</strong></td>
+                                <td>@u.Email</td>
+                                <td>📅 @u.RegisteredAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@if(u.IsAdmin){<span class="badge badge-admin">⚡ Admin</span>}else{<span class="badge badge-user">👤 User</span>}</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

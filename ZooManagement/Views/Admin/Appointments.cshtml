@@ -1,0 +1,116 @@
+@using ZooManagement.Models
+@model IEnumerable<Appointment>
+@{ ViewData["Title"] = "Appointments"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+    <div class="main-content">
+        <div class="page-header fade-in">
+            <h1>📅 All Appointments</h1>
+            <p>Track and filter all appointments in the system</p>
+        </div>
+        
+        <!-- Statistics and Filters -->
+        <div class="card fade-in" style="margin-bottom: 1.5rem; background: rgba(34, 211, 238, 0.05); border: 1px solid rgba(34, 211, 238, 0.2);">
+            <div class="card-body">
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                    <a href="/Admin/Appointments" class="btn @(string.IsNullOrEmpty(ViewBag.CurrentStatus) ? "btn-primary" : "btn-secondary")">
+                        All (@ViewBag.TotalCount)
+                    </a>
+                    <a href="/Admin/Appointments?status=Waiting" class="btn @(ViewBag.CurrentStatus == "Waiting" ? "btn-warning" : "btn-secondary")" style="@(ViewBag.CurrentStatus == "Waiting" ? "background:#f59e0b;" : "")">
+                        ⏳ Waiting (@ViewBag.WaitingCount)
+                    </a>
+                    <a href="/Admin/Appointments?status=Approved" class="btn @(ViewBag.CurrentStatus == "Approved" ? "btn-success" : "btn-secondary")" style="@(ViewBag.CurrentStatus == "Approved" ? "background:#10b981;" : "")">
+                        ✅ Approved (@ViewBag.ApprovedCount)
+                    </a>
+                    <a href="/Admin/Appointments?status=Completed" class="btn @(ViewBag.CurrentStatus == "Completed" ? "btn-info" : "btn-secondary")" style="@(ViewBag.CurrentStatus == "Completed" ? "background:#3b82f6;" : "")">
+                        🏁 Completed (@ViewBag.CompletedCount)
+                    </a>
+                    <a href="/Admin/Appointments?status=Cancelled" class="btn @(ViewBag.CurrentStatus == "Cancelled" ? "btn-danger" : "btn-secondary")" style="@(ViewBag.CurrentStatus == "Cancelled" ? "background:#ef4444;" : "")">
+                        ❌ Cancelled (@ViewBag.CancelledCount)
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        @{
+            var nonCompleted = Model.Where(a => a.Status != "Completed").ToList();
+            var completed = Model.Where(a => a.Status == "Completed").ToList();
+        }
+
+        <div style="margin-top: 1.5rem; margin-bottom: 0.5rem;"><h2 style="color:var(--text);">Active & Other Appointments</h2></div>
+        <div class="card fade-in" style="margin-bottom: 2rem;">
+            <div class="card-body table-responsive">
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>User</th><th>Enclosure</th><th>Species</th><th>Date</th><th>Time</th><th>Size</th><th>Payment</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in nonCompleted)
+                        {
+                            <tr>
+                                <td>@a.AppointmentID</td>
+                                <td><strong>@(a.User?.Username ?? "–")</strong></td>
+                                <td>@a.EnclosureCode</td>
+                                <td>@(a.Enclosure?.SpeciesType ?? "–")</td>
+                                <td>@a.AppointmentDate.ToString("dd.MM.yyyy")</td>
+                                <td>@a.AppointmentTime.ToString(@"hh\:mm")</td>
+                                <td>@a.GroupSize</td>
+                                <td>
+                                    @if(a.IsPaid) { <span style="color:#10b981;">✅ Paid</span> }
+                                    else { <span style="color:#ef4444;">❌ Unpaid</span> }
+                                </td>
+                                <td>
+                                    @if (a.Status == "Approved") { <span class="badge badge-open">@a.Status</span> }
+                                    else if (a.Status == "Cancelled") { <span class="badge badge-closed">@a.Status</span> }
+                                    else if (a.Status == "Completed") { <span class="badge badge-info" style="background:#3b82f6;">@a.Status</span> }
+                                    else { <span class="badge badge-warning">@a.Status</span> }
+                                </td>
+                            </tr>
+                        }
+                        @if (!nonCompleted.Any())
+                        {
+                            <tr><td colspan="9" style="text-align:center; color:var(--text-muted);">No active or other appointments found.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem; margin-bottom: 0.5rem;"><h2 style="color:var(--text);">🏁 Completed Appointments</h2></div>
+        <div class="card fade-in">
+            <div class="card-body table-responsive">
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>User</th><th>Enclosure</th><th>Species</th><th>Date</th><th>Time</th><th>Size</th><th>Payment</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in completed)
+                        {
+                            <tr>
+                                <td>@a.AppointmentID</td>
+                                <td><strong>@(a.User?.Username ?? "–")</strong></td>
+                                <td>@a.EnclosureCode</td>
+                                <td>@(a.Enclosure?.SpeciesType ?? "–")</td>
+                                <td>@a.AppointmentDate.ToString("dd.MM.yyyy")</td>
+                                <td>@a.AppointmentTime.ToString(@"hh\:mm")</td>
+                                <td>@a.GroupSize</td>
+                                <td>
+                                    @if(a.IsPaid) { <span style="color:#10b981;">✅ Paid</span> }
+                                    else { <span style="color:#ef4444;">❌ Unpaid</span> }
+                                </td>
+                                <td>
+                                    <span class="badge badge-info" style="background:#3b82f6;">@a.Status</span>
+                                </td>
+                            </tr>
+                        }
+                        @if (!completed.Any())
+                        {
+                            <tr><td colspan="9" style="text-align:center; color:var(--text-muted);">No completed appointments found.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

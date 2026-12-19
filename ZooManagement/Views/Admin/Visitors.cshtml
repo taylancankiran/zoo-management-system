@@ -1,0 +1,38 @@
+@using ZooManagement.Models
+@model IEnumerable<Visitor>
+@{ ViewData["Title"] = "Visitors"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+    <div class="main-content">
+        <div class="page-header d-flex justify-between align-center fade-in">
+            <div><h1>🎟️ Visitors</h1></div>
+            <a asp-action="VisitorCreate" class="btn btn-primary">+ New Visitor</a>
+        </div>
+        <div class="card fade-in">
+            <div class="card-body table-responsive">
+                <table>
+                    <thead><tr><th>#</th><th>Full Name</th><th>Contact</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var v in Model)
+                        {
+                            <tr>
+                                <td>@v.VisitorID</td>
+                                <td><strong>@v.FirstName @v.LastName</strong></td>
+                                <td>@(v.ContactInfo ?? "–")</td>
+                                <td class="d-flex gap-1">
+                                    <a asp-action="VisitorEdit" asp-route-id="@v.VisitorID" class="btn btn-secondary btn-sm">✏️</a>
+                                    <form asp-action="VisitorDelete" method="post" onsubmit="return confirm('Visitor will be moved to archive. Confirm?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@v.VisitorID" />
+                                        <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,145 @@
+@using ZooManagement.Models
+@{
+    ViewData["Title"] = "Book Appointment";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var enclosures = ViewBag.Enclosures as List<Enclosure> ?? new List<Enclosure>();
+}
+
+<div style="padding:2rem; max-width:800px; margin:0 auto;">
+    <div class="page-header fade-in">
+        <h1>📅 Book Visit Appointment</h1>
+        <p>Select the enclosure and date you wish to visit</p>
+    </div>
+
+    <div class="card fade-in">
+        <div class="card-body">
+            <form asp-controller="Home" asp-action="BookAppointment" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="All" class="alert alert-danger" style="display:@(ViewData.ModelState.IsValid ? "none" : "flex");"></div>
+
+                <div class="form-group">
+                    <label class="form-label">SELECT ENCLOSURES (YOU CAN SELECT MULTIPLE)</label>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; margin-top: 0.5rem;">
+                        @foreach (var enc in enclosures)
+                        {
+                            var status = enc.IsOpenToday ? "✅ Open Today" : "❌ Closed Today";
+                            <div class="card enclosure-card" data-visit-days="@enc.VisitDays" style="margin-bottom: 0;">
+                                <div class="card-body" style="padding: 1rem;">
+                                    <label style="display: flex; align-items: flex-start; gap: 0.75rem; cursor: pointer; margin: 0;">
+                                        <input type="checkbox" name="EnclosureCodes" value="@enc.EnclosureCode" style="margin-top: 0.25rem;" />
+                                        <div>
+                                            <strong>@enc.EnclosureCode – @enc.SpeciesType</strong>
+                                            <div class="text-sm text-muted" style="margin-top: 0.25rem;">
+                                                🕐 @enc.VisitStartTime.ToString(@"hh\:mm") - @enc.VisitEndTime.ToString(@"hh\:mm")<br/>
+                                                🐾 @enc.CurrentAnimalCount animals<br/>
+                                                @status
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">APPOINTMENT DATE</label>
+                    <input type="date" name="AppointmentDate" class="form-control" required
+                           min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    <span class="text-danger" id="date-validation"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">APPOINTMENT TIME</label>
+                    <input type="time" name="AppointmentTime" class="form-control" required />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">NUMBER OF PEOPLE</label>
+                    <input type="number" name="GroupSize" class="form-control" value="1" min="1" max="50" required />
+                </div>
+
+                <div class="d-flex gap-1">
+                    <button type="submit" class="btn btn-primary">📅 Create Appointment</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const dateInput = document.querySelector('input[name="AppointmentDate"]');
+    const timeInput = document.querySelector('input[name="AppointmentTime"]');
+    const enclosureCards = document.querySelectorAll('.enclosure-card');
+
+    function filterEnclosures() {
+        const selectedDateStr = dateInput.value;
+        if (!selectedDateStr) return;
+
+        const parts = selectedDateStr.split('-');
+        const selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const dayName = days[selectedDate.getDay()];
+
+        enclosureCards.forEach(card => {
+            const visitDays = card.getAttribute('data-visit-days');
+            const checkbox = card.querySelector('input[type="checkbox"]');
+            
+            if (visitDays && visitDays.toLowerCase().includes(dayName.toLowerCase())) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+                if (checkbox) checkbox.checked = false;
+            }
+        });
+    }
+
+    function validateTime() {
+        const selectedDateStr = dateInput.value;
+        const selectedTimeStr = timeInput.value;
+        if (!selectedDateStr || !selectedTimeStr) return true;
+
+        const now = new Date();
+        const parts = selectedDateStr.split('-');
+        const timeParts = selectedTimeStr.split(':');
+        const selectedDateTime = new Date(parts[0], parts[1] - 1, parts[2], timeParts[0], timeParts[1]);
+
+        const validationSpan = document.getElementById('date-validation');
+        if (selectedDateTime < now) {
+            validationSpan.textContent = 'Geçmiş bir tarih veya saat seçemezsiniz.';
+            return false;
+        } else {
+            validationSpan.textContent = '';
+            return true;
+        }
+    }
+
+    dateInput.addEventListener('change', () => {
+        filterEnclosures();
+        validateTime();
+    });
+    
+    timeInput.addEventListener('change', validateTime);
+
+    // Run on load if date is already selected
+    filterEnclosures();
+    validateTime();
+
+    // Form submit validation
+    document.querySelector('form').addEventListener('submit', function(e) {
+        var checkboxes = document.querySelectorAll('input[name="EnclosureCodes"]:checked');
+        if (checkboxes.length === 0) {
+            e.preventDefault();
+            alert('Please select at least one enclosure for your appointment.');
+            return;
+        }
+
+        if (!validateTime()) {
+            e.preventDefault();
+            alert('Lütfen geçerli bir tarih ve saat seçiniz.');
+        }
+    });
+</script>
+}

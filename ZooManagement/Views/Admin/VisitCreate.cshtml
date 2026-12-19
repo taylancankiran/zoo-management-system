@@ -1,0 +1,45 @@
+@using ZooManagement.Models
+@model Visit
+@{ ViewData["Title"] = "Add Visit"; Layout = "~/Views/Shared/_Layout.cshtml"; var visitors = ViewBag.Visitors as List<Visitor>; var encs = ViewBag.Enclosures as List<Enclosure>; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+    <div class="main-content">
+        <div class="page-header fade-in"><h1>+ Yeni Ziyaret</h1><p>âš ï¸ BugÃ¼nkÃ¼ ziyaret iÃ§in barÄ±nak aÃ§Ä±k olmalÄ±dÄ±r</p></div>
+        <div class="card fade-in" style="max-width:550px;">
+            <div class="card-body">
+                <form asp-action="VisitCreate" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="All" class="alert alert-danger"></div>
+                    <div class="form-group">
+                        <label asp-for="VisitorID" class="form-label"></label>
+                        <select asp-for="VisitorID" class="form-control">
+                            <option value="">-- Select Visitor --</option>
+                            @if (visitors != null) { @foreach (var v in visitors) { <option value="@v.VisitorID">@v.FirstName @v.LastName</option> } }
+                        </select>
+                        <span asp-validation-for="VisitorID" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="EnclosureCode" class="form-label"></label>
+                        <select asp-for="EnclosureCode" class="form-control">
+                            <option value="">-- Select Enclosure --</option>
+                            @if (encs != null)
+                            {
+                                @foreach (var e in encs)
+                                {
+                                    var status = e.IsOpenNow ? "âœ… AÃ§Ä±k" : "âŒ KapalÄ±";
+                                    <option value="@e.EnclosureCode">@e.EnclosureCode â€“ @e.SpeciesType (@status)</option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="EnclosureCode" class="text-danger"></span>
+                    </div>
+                    <div class="form-group"><label asp-for="VisitDate" class="form-label"></label><input asp-for="VisitDate" class="form-control" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" /><span asp-validation-for="VisitDate" class="text-danger"></span></div>
+                    <div class="form-group"><label asp-for="GroupSize" class="form-label"></label><input asp-for="GroupSize" class="form-control" type="number" min="1" value="1" /><span asp-validation-for="GroupSize" class="text-danger"></span></div>
+                    <div class="d-flex gap-1"><button type="submit" class="btn btn-primary">💾 Save</button><a asp-action="Visits" class="btn btn-secondary">Cancel</a></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+

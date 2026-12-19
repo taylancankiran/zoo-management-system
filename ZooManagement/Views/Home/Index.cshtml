@@ -1,0 +1,187 @@
+@using ZooManagement.Models
+@model IEnumerable<Enclosure>
+@{
+    ViewData["Title"] = "Home";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var now = DateTime.Now;
+    var pricings = ViewBag.Pricings as List<Pricing> ?? new List<Pricing>();
+    var busSchedules = ViewBag.BusSchedules as List<BusSchedule> ?? new List<BusSchedule>();
+    var dayNames = new Dictionary<string, string> {
+        {"Monday","Monday"},{"Tuesday","Tuesday"},{"Wednesday","Wednesday"},
+        {"Thursday","Thursday"},{"Friday","Friday"},{"Saturday","Saturday"},{"Sunday","Sunday"}
+    };
+}
+
+<div style="padding: 2rem; max-width: 1400px; margin: 0 auto;">
+
+    <!-- Hero -->
+    <div class="fade-in" style="text-align:center; padding: 2rem 0 1.5rem;">
+        <img src="~/images/logo.png" alt="ZooManage" style="width:80px; margin-bottom:1rem;" />
+        <h1 style="font-size:2.2rem; font-weight:800; background: linear-gradient(135deg, #22d3ee, #6366f1); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">
+            Welcome to the Zoo
+        </h1>
+        <p style="color:var(--text-secondary); margin-top:0.5rem; font-size:1rem;">
+            Current time: <strong style="color:var(--accent);">@now.ToString("dddd, HH:mm")</strong>
+        </p>
+    </div>
+
+    <!-- Statistics -->
+    <div class="landing-stats-grid fade-in" style="margin-bottom:2rem;">
+        <div class="landing-stat-card">
+            <div class="stat-number">@ViewBag.AnimalCount</div>
+            <div class="stat-text">Total Animals</div>
+        </div>
+        <div class="landing-stat-card">
+            <div class="stat-number">@ViewBag.SpeciesCount</div>
+            <div class="stat-text">Different Species</div>
+        </div>
+        <div class="landing-stat-card">
+            <div class="stat-number">@ViewBag.EnclosureCount</div>
+            <div class="stat-text">Enclosure Areas</div>
+        </div>
+    </div>
+
+    <!-- Quick Menu -->
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; justify-content:center; margin-bottom:2rem;">
+        <a asp-action="Enclosures" class="btn btn-secondary">🏠 Enclosures</a>
+        <a asp-action="Animals"    class="btn btn-secondary">🐾 Animals</a>
+        <a asp-action="Teams"      class="btn btn-secondary">👥 Teams</a>
+        <a asp-action="Staff"      class="btn btn-secondary">👤 Staff</a>
+        <a asp-action="Feeding"    class="btn btn-secondary">🍖 Feeding</a>
+        <a asp-action="Medical"    class="btn btn-secondary">🏥 Medical Records</a>
+        <a asp-action="BookAppointment" class="btn btn-primary">📅 Book Appointment</a>
+        <a asp-action="MyAppointments" class="btn btn-secondary">📋 My Appointments</a>
+    </div>
+
+    <!-- Enclosure Status -->
+    <div class="card fade-in" style="margin-bottom:2rem;">
+        <div class="card-header">
+            <span class="card-title">🏛️ Enclosure Status (Today: @dayNames.GetValueOrDefault(now.DayOfWeek.ToString(), now.DayOfWeek.ToString()))</span>
+            <div class="d-flex gap-1 align-center">
+                <span class="badge badge-open">🟢 Open</span>
+                <span class="badge badge-closed">🔴 Closed</span>
+            </div>
+        </div>
+        <div class="card-body">
+            @{
+                var grouped = Model.GroupBy(e => e.SpeciesType).OrderByDescending(g => g.Any(e => e.IsOpenNow));
+            }
+            @foreach (var group in grouped)
+            {
+                <div style="margin-bottom:1.5rem;">
+                    <h3 style="font-size:1.1rem; font-weight:700; color:var(--accent); margin-bottom:0.75rem; display:flex; align-items:center; gap:0.5rem;">
+                        🐾 @group.Key
+                        <span class="badge badge-info" style="font-size:.7rem;">@group.Sum(e => e.CurrentAnimalCount) animals</span>
+                    </h3>
+                    <div class="enclosure-grid">
+                        @foreach (var enc in group)
+                        {
+                            var isOpen = enc.IsOpenNow;
+                            var isOpenToday = enc.IsOpenToday;
+                            <div class="enclosure-card @(isOpen ? "is-open" : "is-closed")">
+                                <div class="enc-status">
+                                    @if (isOpen)
+                                    {
+                                        <span class="badge badge-open"><span class="live-dot green"></span> Open</span>
+                                    }
+                                    else if (isOpenToday)
+                                    {
+                                        <span class="badge badge-warning"><span class="live-dot red"></span> Out of Hours</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-closed"><span class="live-dot red"></span> Closed Today</span>
+                                    }
+                                </div>
+                                <div class="enc-code">@enc.EnclosureCode</div>
+                                <div class="enc-species">@enc.SpeciesType</div>
+                                <div class="enc-capacity">🐾 @enc.CurrentAnimalCount / @enc.Capacity animals</div>
+                                <div class="enc-hours">🕐 @enc.VisitStartTime.ToString(@"hh\:mm") – @enc.VisitEndTime.ToString(@"hh\:mm")</div>
+                                @if (!isOpen && !isOpenToday)
+                                {
+                                    <div style="margin-top:0.75rem; padding:0.5rem; background:rgba(239,68,68,0.08); border-radius:6px; font-size:0.78rem; color:#f87171;">
+                                        📅 This enclosure is closed for visits today.
+                                    </div>
+                                }
+                                else if (!isOpen && isOpenToday)
+                                {
+                                    <div style="margin-top:0.75rem; padding:0.5rem; background:rgba(245,158,11,0.08); border-radius:6px; font-size:0.78rem; color:#fbbf24;">
+                                        ⏰ Visit hours: @enc.VisitStartTime.ToString(@"hh\:mm") - @enc.VisitEndTime.ToString(@"hh\:mm")
+                                    </div>
+                                }
+                                <!-- Animals -->
+                                @if (enc.Animals.Any())
+                                {
+                                    <div style="margin-top:0.75rem; display:flex; flex-wrap:wrap; gap:0.3rem;">
+                                        @foreach (var animal in enc.Animals)
+                                        {
+                                            <span class="badge badge-info" style="font-size:.7rem;">@animal.Name</span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Pricing -->
+    @if (pricings.Any())
+    {
+        <div class="card fade-in" style="margin-bottom:2rem;">
+            <div class="card-header">
+                <span class="card-title">🎫 Ticket Prices</span>
+            </div>
+            <div class="card-body">
+                <div class="pricing-grid">
+                    @foreach (var p in pricings)
+                    {
+                        var isPopular = p.Category == "Family";
+                        <div class="pricing-card @(isPopular ? "is-popular" : "")" style="background:var(--bg-secondary);">
+                            @if (isPopular) { <div class="popular-badge">⭐ Popular</div> }
+                            <div class="pricing-category">@p.Category</div>
+                            <h3 class="pricing-name">@p.Name</h3>
+                            <div class="pricing-price">
+                                <span class="price-currency">₺</span>
+                                <span class="price-amount">@p.Price.ToString("0")</span>
+                            </div>
+                            <p class="pricing-desc">@p.Description</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Bus Schedules -->
+    @if (busSchedules.Any())
+    {
+        <div class="card fade-in" style="margin-bottom:2rem;">
+            <div class="card-header">
+                <span class="card-title">🚌 Ring Bus Schedules</span>
+            </div>
+            <div class="card-body">
+                <div class="bus-grid">
+                    @foreach (var bus in busSchedules)
+                    {
+                        <div class="bus-card" style="border-top: 3px solid @(bus.ColorCode ?? "#22d3ee"); background:var(--bg-secondary);">
+                            <h3 class="bus-route-name" style="color: @(bus.ColorCode ?? "#22d3ee");">@bus.RouteName</h3>
+                            <p class="bus-description">@bus.RouteDescription</p>
+                            <div class="bus-times">
+                                <div class="time-chips">
+                                    @foreach (var time in bus.DepartureTimes.Split(','))
+                                    {
+                                        <span class="time-chip">@time.Trim()</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+</div>

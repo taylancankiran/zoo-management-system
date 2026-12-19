@@ -1,0 +1,42 @@
+@using ZooManagement.Models
+@model Pricing
+@{ ViewData["Title"] = "Edit Pricing Package"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+    <div class="main-content">
+        <div class="page-header fade-in"><h1>✏️ Edit Pricing Package</h1></div>
+        <div class="card fade-in" style="max-width:550px;">
+            <div class="card-body">
+                <form asp-action="PricingEdit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="PricingID" />
+                    <div asp-validation-summary="All" class="alert alert-danger"></div>
+                    <div class="form-group"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+                    <div class="form-group"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="2"></textarea></div>
+                    <div class="form-group"><label asp-for="Price" class="form-label"></label><input asp-for="Price" class="form-control" type="number" step="0.01" /><span asp-validation-for="Price" class="text-danger"></span></div>
+                    <div class="form-group">
+                        <label asp-for="Category" class="form-label"></label>
+                        <select asp-for="Category" class="form-control">
+                            <option value="Individual">Individual</option>
+                            <option value="Family">Family</option>
+                            <option value="Group">Group</option>
+                            <option value="VIP">VIP</option>
+                        </select>
+                        <span asp-validation-for="Category" class="text-danger"></span>
+                    </div>
+                    <div class="form-group"><label asp-for="Features" class="form-label">Features (separate with |)</label><textarea asp-for="Features" class="form-control" rows="3"></textarea></div>
+                    <div class="form-group"><label asp-for="SortOrder" class="form-label"></label><input asp-for="SortOrder" class="form-control" type="number" /></div>
+                    <div class="form-group">
+                        <label class="form-label">ACTIVE</label>
+                        <select asp-for="IsActive" class="form-control">
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    <div class="d-flex gap-1"><button type="submit" class="btn btn-primary">💾 Update</button><a asp-action="Pricing" class="btn btn-secondary">Cancel</a></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

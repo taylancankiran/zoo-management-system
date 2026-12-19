@@ -1,0 +1,39 @@
+@using ZooManagement.Models
+@model IEnumerable<FeedingSchedule>
+@{ ViewData["Title"] = "Feeding Schedules"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+    <div class="main-content">
+        <div class="page-header d-flex justify-between align-center fade-in">
+            <div><h1>🍖 Feeding Schedules</h1></div>
+            <a asp-action="FeedingCreate" class="btn btn-primary">+ New Schedule</a>
+        </div>
+        <div class="card fade-in">
+            <div class="card-body table-responsive">
+                <table>
+                    <thead><tr><th>#</th><th>Animal</th><th>Species</th><th>Feeding Time</th><th>Food Type</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var f in Model)
+                        {
+                            <tr>
+                                <td>@f.FeedingID</td>
+                                <td><strong>@f.Animal?.Name</strong></td>
+                                <td><span class="badge badge-info">@f.Animal?.Species</span></td>
+                                <td>🕐 @f.FeedingTime.ToString(@"hh\:mm")</td>
+                                <td>@f.FoodType</td>
+                                <td>
+                                    <form asp-action="FeedingDelete" method="post" onsubmit="return confirm('Schedule will be deleted?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@f.FeedingID" />
+                                        <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

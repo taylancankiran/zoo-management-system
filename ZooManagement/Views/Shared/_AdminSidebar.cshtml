@@ -1,0 +1,72 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action     = ViewContext.RouteData.Values["action"]?.ToString();
+
+    Func<string, string> isActive = (act) =>
+        action != null && action.StartsWith(act) ? "active" : "";
+}
+
+<aside class="sidebar">
+    <div class="sidebar-section">
+        <div class="sidebar-label">General</div>
+        <a class="sidebar-link @isActive("Index")" asp-controller="Admin" asp-action="Index">
+            <span class="sidebar-icon">📊</span> Dashboard
+        </a>
+        <a class="sidebar-link @isActive("Archive")" asp-controller="Admin" asp-action="Archive">
+            <span class="sidebar-icon">🗂️</span> Archive
+        </a>
+        <a class="sidebar-link @isActive("Users")" asp-controller="Admin" asp-action="Users">
+            <span class="sidebar-icon">👥</span> Users
+        </a>
+        <a class="sidebar-link @isActive("Appointment")" asp-controller="Admin" asp-action="Appointments">
+            <span class="sidebar-icon">📅</span> Appointments
+        </a>
+        <a class="sidebar-link @isActive("GateControl")" asp-controller="Admin" asp-action="GateControl">
+            <span class="sidebar-icon">🎫</span> Gate Control
+        </a>
+    </div>
+
+    <div class="sidebar-section">
+        <div class="sidebar-label">Management</div>
+        <a class="sidebar-link @isActive("Enclosure")" asp-controller="Admin" asp-action="Enclosures">
+            <span class="sidebar-icon">🏠</span> Enclosures
+        </a>
+        <a class="sidebar-link @isActive("Animal")" asp-controller="Admin" asp-action="Animals">
+            <span class="sidebar-icon">🐾</span> Animals
+        </a>
+        <a class="sidebar-link @isActive("Team")" asp-controller="Admin" asp-action="Teams">
+            <span class="sidebar-icon">🤝</span> Teams
+        </a>
+        <a class="sidebar-link @isActive("Staff")" asp-controller="Admin" asp-action="Staff">
+            <span class="sidebar-icon">👤</span> Staff
+        </a>
+        <a class="sidebar-link @isActive("Visitor")" asp-controller="Admin" asp-action="Visitors">
+            <span class="sidebar-icon">🎟️</span> Visitors
+        </a>
+        <a class="sidebar-link @isActive("Visit")" asp-controller="Admin" asp-action="Visits">
+            <span class="sidebar-icon">📅</span> Visits
+        </a>
+        <a class="sidebar-link @isActive("Medical")" asp-controller="Admin" asp-action="Medical">
+            <span class="sidebar-icon">🏥</span> Medical Records
+        </a>
+        <a class="sidebar-link @isActive("Feeding")" asp-controller="Admin" asp-action="Feeding">
+            <span class="sidebar-icon">🍖</span> Feeding Schedule
+        </a>
+        <a class="sidebar-link @isActive("Pricing")" asp-controller="Admin" asp-action="Pricing">
+            <span class="sidebar-icon">💰</span> Pricing
+        </a>
+        <a class="sidebar-link @isActive("BusSchedule")" asp-controller="Admin" asp-action="BusSchedule">
+            <span class="sidebar-icon">🚌</span> Bus Schedules
+        </a>
+    </div>
+
+    <div class="sidebar-section">
+        <div class="sidebar-label">Account</div>
+        <a class="sidebar-link" asp-controller="Home" asp-action="Landing">
+            <span class="sidebar-icon">🌐</span> Website
+        </a>
+        <a class="sidebar-link" asp-controller="Account" asp-action="Logout">
+            <span class="sidebar-icon">🚪</span> Logout
+        </a>
+    </div>
+</aside>

@@ -1,0 +1,55 @@
+@using ZooManagement.Models
+@model IEnumerable<Animal>
+@{ ViewData["Title"] = "Animals"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div style="padding:2rem; max-width:1400px; margin:0 auto;">
+    <div class="page-header fade-in">
+        <h1>🐾 Animals</h1>
+        <p>All animals in the zoo – grouped by species</p>
+    </div>
+
+    @{
+        var groupedByCategory = Model.GroupBy(a => a.Category).OrderBy(g => g.Key);
+    }
+
+    @foreach (var catGroup in groupedByCategory)
+    {
+        <h2 style="margin-top: 2rem; color: var(--accent); border-bottom: 2px solid var(--border); padding-bottom: 0.5rem;">@catGroup.Key</h2>
+        
+        var groupedBySpecies = catGroup.GroupBy(a => a.Species).OrderBy(g => g.Key);
+        
+        <div class="row" style="display:flex; flex-wrap:wrap; gap:1.5rem; margin-top:1rem;">
+        @foreach (var specGroup in groupedBySpecies)
+        {
+            <div class="card fade-in" style="flex: 1 1 calc(50% - 1.5rem); min-width: 300px; margin-bottom:1.5rem;">
+                <div class="card-header">
+                    <span class="card-title">
+                        🐾 @specGroup.Key
+                        <span class="badge badge-info" style="margin-left:.5rem;">@specGroup.Count() animals</span>
+                    </span>
+                </div>
+                <div class="card-body table-responsive">
+                    <table>
+                        <thead>
+                            <tr><th>#</th><th>Name</th><th>Enclosure</th><th>Team</th></tr>
+                        </thead>
+                        <tbody>
+                            @{ var idx = 1; }
+                            @foreach (var a in specGroup)
+                            {
+                                <tr>
+                                    <td>@idx</td>
+                                    <td><strong>@a.Name</strong></td>
+                                    <td>@a.EnclosureCode</td>
+                                    <td>@(a.Team?.ResponsibleSpecies ?? "–")</td>
+                                </tr>
+                                idx++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+        </div>
+    }
+</div>

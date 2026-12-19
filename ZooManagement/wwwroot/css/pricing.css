@@ -1,0 +1,66 @@
+/* ══════════════════════════════════════════════════
+   ZooManage – Pricing & Bus Schedules
+   ══════════════════════════════════════════════════ */
+
+/* Pricing */
+.pricing-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem;
+}
+.pricing-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 2rem; text-align: center;
+    transition: var(--transition); position: relative; overflow: hidden;
+}
+.pricing-card.is-popular {
+    border-color: var(--accent); box-shadow: 0 0 30px rgba(34,211,238,0.15);
+    transform: scale(1.03);
+}
+.pricing-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.pricing-card.is-popular:hover { transform: scale(1.03) translateY(-4px); }
+.popular-badge {
+    position: absolute; top: 1rem; right: -2rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; font-size: 0.7rem; font-weight: 700;
+    padding: 0.25rem 2.5rem; transform: rotate(45deg);
+}
+.pricing-category {
+    font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.5rem;
+}
+.pricing-name { font-size: 1.25rem; font-weight: 800; margin-bottom: 1rem; }
+.pricing-price { margin-bottom: 1rem; }
+.price-currency { font-size: 1.25rem; font-weight: 700; color: var(--accent); vertical-align: super; }
+.price-amount { font-size: 3rem; font-weight: 900; color: var(--text-primary); }
+.pricing-desc { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.5; }
+.pricing-features {
+    list-style: none; text-align: left; margin-bottom: 1.5rem;
+}
+.pricing-features li {
+    padding: 0.4rem 0; font-size: 0.85rem; color: var(--text-secondary);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.pricing-features li:last-child { border-bottom: none; }
+
+/* Bus Schedules */
+.bus-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem;
+}
+.bus-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem; transition: var(--transition);
+}
+.bus-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.bus-route-name { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.5rem; }
+.bus-description { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.5; }
+.bus-stops { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+.bus-stop-badge {
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.75rem; color: var(--text-secondary);
+}
+.bus-times h4 { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.time-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.time-chip {
+    background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.2);
+    color: var(--accent); padding: 0.2rem 0.5rem; border-radius: 6px;
+    font-size: 0.75rem; font-weight: 600;
+}

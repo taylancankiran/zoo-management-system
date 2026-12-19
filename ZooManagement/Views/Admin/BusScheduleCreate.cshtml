@@ -1,0 +1,59 @@
+@using ZooManagement.Models
+@model BusSchedule
+@{ ViewData["Title"] = "Add Bus Schedule"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+    <div class="main-content">
+        <div class="page-header fade-in"><h1>+ New Bus Schedule</h1></div>
+        <div class="card fade-in">
+            <div class="card-body">
+                <form asp-action="BusScheduleCreate" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    
+                    <div class="form-group mb-1">
+                        <label asp-for="RouteName" class="form-label"></label>
+                        <input asp-for="RouteName" class="form-control" placeholder="e.g. North Route 🦁" />
+                        <span asp-validation-for="RouteName" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-1">
+                        <label asp-for="RouteDescription" class="form-label"></label>
+                        <textarea asp-for="RouteDescription" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="RouteDescription" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-1">
+                        <label asp-for="Stops" class="form-label"></label>
+                        <input asp-for="Stops" class="form-control" placeholder="Comma separated, e.g. Entrance, Lion, Elephant" />
+                        <span asp-validation-for="Stops" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-1">
+                        <label asp-for="DepartureTimes" class="form-label"></label>
+                        <input asp-for="DepartureTimes" class="form-control" placeholder="Comma separated, e.g. 09:00, 09:30" />
+                        <span asp-validation-for="DepartureTimes" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-1">
+                        <label asp-for="ColorCode" class="form-label"></label>
+                        <input asp-for="ColorCode" class="form-control" placeholder="e.g. #22d3ee" />
+                        <span asp-validation-for="ColorCode" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-1">
+                        <label class="form-label d-flex align-center gap-0-5">
+                            <input asp-for="IsActive" type="checkbox" /> Active
+                        </label>
+                    </div>
+
+                    <div class="d-flex gap-1">
+                        <button type="submit" class="btn btn-primary">💾 Save</button>
+                        <a asp-action="BusSchedule" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

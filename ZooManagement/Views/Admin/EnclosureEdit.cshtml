@@ -1,0 +1,55 @@
+@using ZooManagement.Models
+@model Enclosure
+@{ ViewData["Title"] = "Barınak Düzenle"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+    <div class="main-content">
+        <div class="page-header fade-in"><h1>✏️ Barınak Düzenle</h1></div>
+        <div class="card fade-in" style="max-width:550px;">
+            <div class="card-body">
+                <form asp-action="EnclosureEdit" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="All" class="alert alert-danger"></div>
+                    <div class="form-group"><label asp-for="EnclosureCode" class="form-label"></label><input asp-for="EnclosureCode" class="form-control" readonly style="opacity:0.6;" /></div>
+                    <div class="form-group"><label asp-for="SpeciesType" class="form-label"></label><input asp-for="SpeciesType" class="form-control" /><span asp-validation-for="SpeciesType" class="text-danger"></span></div>
+                    <div class="form-group"><label asp-for="Capacity" class="form-label"></label><input asp-for="Capacity" class="form-control" type="number" min="1" /><span asp-validation-for="Capacity" class="text-danger"></span></div>
+                    <div class="form-group"><label asp-for="VisitStartTime" class="form-label"></label><input asp-for="VisitStartTime" class="form-control" type="time" /><span asp-validation-for="VisitStartTime" class="text-danger"></span></div>
+                    <div class="form-group"><label asp-for="VisitEndTime" class="form-label"></label><input asp-for="VisitEndTime" class="form-control" type="time" /><span asp-validation-for="VisitEndTime" class="text-danger"></span></div>
+                    <div class="form-group">
+                        <label class="form-label">ZİYARET GÜNLERİ</label>
+                        <div class="day-checkboxes">
+                            @{
+                                var currentDays = Model.VisitDays ?? "";
+                                var allDays = new[] {
+                                    ("Monday", "Pazartesi"), ("Tuesday", "Salı"), ("Wednesday", "Çarşamba"),
+                                    ("Thursday", "Perşembe"), ("Friday", "Cuma"), ("Saturday", "Cumartesi"), ("Sunday", "Pazar")
+                                };
+                            }
+                            @foreach (var (eng, tr) in allDays)
+                            {
+                                var isChecked = currentDays.Contains(eng);
+                                <label class="day-check-label">
+                                    <input type="checkbox" name="selectedDays" value="@eng" @(isChecked ? "checked" : "") /> @tr
+                                </label>
+                            }
+                        </div>
+                        <input type="hidden" id="visitDaysHidden" asp-for="VisitDays" />
+                    </div>
+                    <div class="d-flex gap-1"><button type="submit" class="btn btn-primary" onclick="collectDays()">💾 Güncelle</button><a asp-action="Enclosures" class="btn btn-secondary">İptal</a></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function collectDays() {
+    var checks = document.querySelectorAll('input[name="selectedDays"]:checked');
+    var days = Array.from(checks).map(c => c.value).join(',');
+    document.getElementById('visitDaysHidden').value = days;
+}
+document.querySelector('form').addEventListener('submit', function() { collectDays(); });
+</script>
+}

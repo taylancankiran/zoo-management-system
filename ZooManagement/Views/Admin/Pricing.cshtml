@@ -1,0 +1,48 @@
+@using ZooManagement.Models
+@model IEnumerable<Pricing>
+@{ ViewData["Title"] = "Pricing"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+    <div class="main-content">
+        <div class="page-header d-flex justify-between align-center fade-in">
+            <div><h1>💰 Pricing</h1><p>Manage ticket packages and prices</p></div>
+            <a asp-action="PricingCreate" class="btn btn-primary">+ New Package</a>
+        </div>
+        <div class="card fade-in">
+            <div class="card-body table-responsive">
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>Package Name</th><th>Category</th><th>Price</th><th>Status</th><th>Order</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        @{ var idx = 1; }
+                        @foreach (var p in Model)
+                        {
+                            <tr>
+                                <td>@idx</td>
+                                <td><strong>@p.Name</strong><br/><span class="text-muted text-sm">@p.Description</span></td>
+                                <td><span class="badge badge-info">@p.Category</span></td>
+                                <td><strong style="color:var(--accent);">₺@p.Price.ToString("N0")</strong></td>
+                                <td>
+                                    @if (p.IsActive) { <span class="badge badge-open">Active</span> }
+                                    else { <span class="badge badge-closed">Inactive</span> }
+                                </td>
+                                <td>@p.SortOrder</td>
+                                <td class="d-flex gap-1">
+                                    <a asp-action="PricingEdit" asp-route-id="@p.PricingID" class="btn btn-secondary btn-sm">✏️</a>
+                                    <form asp-action="PricingDelete" method="post" onsubmit="return confirm('Are you sure you want to delete?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@p.PricingID" />
+                                        <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            idx++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

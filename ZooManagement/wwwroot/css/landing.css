@@ -1,0 +1,109 @@
+/* ══════════════════════════════════════════════════
+   ZooManage – Landing / Homepage
+   ══════════════════════════════════════════════════ */
+
+/* Hero */
+.hero-section {
+    position: relative; min-height: 90vh; display: flex;
+    align-items: center; justify-content: center; overflow: hidden;
+}
+.hero-bg-image {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    object-fit: cover; opacity: 0.3; z-index: 0;
+}
+.hero-overlay {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(180deg, rgba(11,17,32,0.7) 0%, rgba(11,17,32,0.95) 100%);
+    z-index: 1;
+}
+.hero-content {
+    position: relative; z-index: 2; text-align: center; padding: 2rem;
+}
+.hero-logo { width: 100px; margin-bottom: 1.5rem; animation: float 3s ease-in-out infinite; }
+.hero-content h1 {
+    font-size: 3rem; font-weight: 900;
+    background: linear-gradient(135deg, #22d3ee, #6366f1);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 1rem;
+}
+.hero-subtitle { color: var(--text-secondary); font-size: 1.1rem; line-height: 1.8; margin-bottom: 2rem; }
+.hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+/* Section styling */
+.about-section, .visit-schedule-section, .animals-showcase-section,
+.pricing-section, .bus-section, .login-section, .stats-section {
+    padding: 5rem 0;
+}
+.about-section { background: var(--bg-secondary); }
+.pricing-section { background: var(--bg-secondary); }
+.login-section { padding: 4rem 0 5rem; }
+
+.section-header { text-align: center; margin-bottom: 3rem; }
+.section-header h2 {
+    font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;
+}
+.section-header p { color: var(--text-secondary); font-size: 1rem; }
+
+/* Landing Stats */
+.landing-stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;
+}
+.landing-stat-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 2rem; text-align: center;
+    transition: var(--transition); position: relative; overflow: hidden;
+}
+.landing-stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+.landing-stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.stat-number { font-size: 2.5rem; font-weight: 900; color: var(--accent); }
+.stat-text { font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.25rem; font-weight: 500; }
+
+/* About */
+.about-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;
+}
+.about-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 2rem; text-align: center;
+    transition: var(--transition);
+}
+.about-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: rgba(34,211,238,0.3); }
+.about-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.about-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+.about-card p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+
+/* Schedule */
+.schedule-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem;
+}
+.schedule-day-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem; transition: var(--transition);
+}
+.schedule-day-card.is-today {
+    border-color: var(--accent); box-shadow: 0 0 20px rgba(34,211,238,0.15);
+}
+.schedule-day-card:hover { transform: translateY(-2px); }
+.day-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+.day-name { font-weight: 700; font-size: 0.9rem; }
+.day-enclosures { display: flex; flex-direction: column; gap: 0.5rem; }
+.day-enc-item { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.enc-badge {
+    background: rgba(34,211,238,0.1); color: var(--accent);
+    padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.75rem; font-weight: 600;
+}
+.enc-time { font-size: 0.7rem; color: var(--text-secondary); }
+
+/* Login Cards */
+.login-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2.5rem 2rem; width: 300px;
+    transition: all 0.3s; position: relative; overflow: hidden; text-align: center;
+}
+.login-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+.login-card-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.login-card h3 { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.5rem; }
+.login-card p { color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.5rem; line-height: 1.5; }

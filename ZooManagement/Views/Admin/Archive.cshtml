@@ -1,0 +1,169 @@
+@{
+    ViewData["Title"] = "Past Records";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+
+    <div class="main-content">
+        <div class="page-header fade-in">
+            <h1>🗂️ Past Records (Archive)</h1>
+            <p>All deleted data is stored here. Visible only to admins.</p>
+        </div>
+
+        <!-- Silinen Personel -->
+        <div class="card fade-in" style="margin-bottom:1.5rem;">
+            <div class="card-header">
+                <span class="card-title">👤 Deleted Staff</span>
+                <span class="badge badge-warning">@((ViewBag.DeletedStaff as IEnumerable<ZooManagement.Models.DeletedStaff>)?.Count() ?? 0) records</span>
+            </div>
+            <div class="card-body table-responsive">
+                @{var dstaff = ViewBag.DeletedStaff as IEnumerable<ZooManagement.Models.DeletedStaff>;}
+                @if (dstaff != null && dstaff.Any())
+                {
+                    <table>
+                        <thead><tr><th>Orig. ID</th><th>Name Surname</th><th>Role</th><th>Team ID</th><th>Contact</th><th>Deletion Date</th></tr></thead>
+                        <tbody>
+                            @foreach (var d in dstaff)
+                            {
+                                <tr>
+                                    <td>#@d.OriginalStaffID</td>
+                                    <td><strong>@d.FirstName @d.LastName</strong></td>
+                                    <td><span class="badge badge-warning">@d.Role</span></td>
+                                    <td>@(d.TeamID?.ToString() ?? "–")</td>
+                                    <td>@(d.ContactInfo ?? "–")</td>
+                                    <td>🗓️ @d.DeletedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else { <p class="text-muted">No deleted staff records found yet.</p> }
+            </div>
+        </div>
+
+        <!-- Silinen Hayvanlar -->
+        <div class="card fade-in" style="margin-bottom:1.5rem;">
+            <div class="card-header">
+                <span class="card-title">🐾 Deleted Animals</span>
+                <span class="badge badge-warning">@((ViewBag.DeletedAnimals as IEnumerable<ZooManagement.Models.DeletedAnimal>)?.Count() ?? 0) records</span>
+            </div>
+            <div class="card-body table-responsive">
+                @{var danimals = ViewBag.DeletedAnimals as IEnumerable<ZooManagement.Models.DeletedAnimal>;}
+                @if (danimals != null && danimals.Any())
+                {
+                    <table>
+                        <thead><tr><th>Orig. ID</th><th>Name</th><th>Species</th><th>Enclosure</th><th>Team ID</th><th>Delete Reason</th><th>Deletion Date</th></tr></thead>
+                        <tbody>
+                            @foreach (var d in danimals)
+                            {
+                                <tr>
+                                    <td>#@d.OriginalAnimalID</td>
+                                    <td><strong>@d.Name</strong></td>
+                                    <td><span class="badge badge-warning">@d.Species</span></td>
+                                    <td>@d.EnclosureCode</td>
+                                    <td>@(d.TeamID?.ToString() ?? "–")</td>
+                                    <td><small class="text-muted">@(d.DeleteReason ?? "Not specified")</small></td>
+                                    <td>🗓️ @d.DeletedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else { <p class="text-muted">No deleted animal records found yet.</p> }
+            </div>
+        </div>
+
+        <!-- Silinen Barınaklar -->
+        <div class="card fade-in" style="margin-bottom:1.5rem;">
+            <div class="card-header">
+                <span class="card-title">🏠 Deleted Enclosures</span>
+                <span class="badge badge-warning">@((ViewBag.DeletedEnclosures as IEnumerable<ZooManagement.Models.DeletedEnclosure>)?.Count() ?? 0) records</span>
+            </div>
+            <div class="card-body table-responsive">
+                @{var dencs = ViewBag.DeletedEnclosures as IEnumerable<ZooManagement.Models.DeletedEnclosure>;}
+                @if (dencs != null && dencs.Any())
+                {
+                    <table>
+                        <thead><tr><th>Orig. Code</th><th>Species</th><th>Capacity</th><th>Visit Hours</th><th>Deletion Date</th></tr></thead>
+                        <tbody>
+                            @foreach (var d in dencs)
+                            {
+                                <tr>
+                                    <td><strong>@d.OriginalEnclosureCode</strong></td>
+                                    <td><span class="badge badge-warning">@d.SpeciesType</span></td>
+                                    <td>@d.Capacity</td>
+                                    <td>@d.VisitStartTime?.ToString(@"hh\:mm") – @d.VisitEndTime?.ToString(@"hh\:mm")</td>
+                                    <td>🗓️ @d.DeletedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else { <p class="text-muted">No deleted enclosure records found yet.</p> }
+            </div>
+        </div>
+
+        <!-- Silinen Ziyaretçiler -->
+        <div class="card fade-in" style="margin-bottom:1.5rem;">
+            <div class="card-header">
+                <span class="card-title">🎟️ Deleted Visitors</span>
+                <span class="badge badge-warning">@((ViewBag.DeletedVisitors as IEnumerable<ZooManagement.Models.DeletedVisitor>)?.Count() ?? 0) records</span>
+            </div>
+            <div class="card-body table-responsive">
+                @{var dvisitors = ViewBag.DeletedVisitors as IEnumerable<ZooManagement.Models.DeletedVisitor>;}
+                @if (dvisitors != null && dvisitors.Any())
+                {
+                    <table>
+                        <thead><tr><th>Orig. ID</th><th>Name Surname</th><th>Contact</th><th>Deletion Date</th></tr></thead>
+                        <tbody>
+                            @foreach (var d in dvisitors)
+                            {
+                                <tr>
+                                    <td>#@d.OriginalVisitorID</td>
+                                    <td><strong>@d.FirstName @d.LastName</strong></td>
+                                    <td>@(d.ContactInfo ?? "–")</td>
+                                    <td>🗓️ @d.DeletedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else { <p class="text-muted">No deleted visitor records found yet.</p> }
+            </div>
+        </div>
+
+        <!-- Silinen Ziyaretler -->
+        <div class="card fade-in">
+            <div class="card-header">
+                <span class="card-title">📅 Deleted Visits</span>
+                <span class="badge badge-warning">@((ViewBag.DeletedVisits as IEnumerable<ZooManagement.Models.DeletedVisit>)?.Count() ?? 0) records</span>
+            </div>
+            <div class="card-body table-responsive">
+                @{var dvisits = ViewBag.DeletedVisits as IEnumerable<ZooManagement.Models.DeletedVisit>;}
+                @if (dvisits != null && dvisits.Any())
+                {
+                    <table>
+                        <thead><tr><th>Orig. ID</th><th>Vis. ID</th><th>Enclosure</th><th>Date</th><th>Size</th><th>Deletion Date</th></tr></thead>
+                        <tbody>
+                            @foreach (var d in dvisits)
+                            {
+                                <tr>
+                                    <td>#@d.OriginalVisitID</td>
+                                    <td>#@d.VisitorID</td>
+                                    <td>@d.EnclosureCode</td>
+                                    <td>📅 @d.VisitDate?.ToString("dd.MM.yyyy")</td>
+                                    <td>@d.GroupSize people</td>
+                                    <td>🗓️ @d.DeletedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else { <p class="text-muted">No deleted visit records found yet.</p> }
+            </div>
+        </div>
+
+    </div>
+</div>

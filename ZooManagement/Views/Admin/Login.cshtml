@@ -1,0 +1,76 @@
+@model ZooManagement.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Admin Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="auth-container">
+    <!-- Mor tonlu arka plan -->
+    <div style="position:absolute; width:600px; height:600px; background:radial-gradient(circle, rgba(99,102,241,0.08) 0%, transparent 70%); top:-100px; right:-100px; pointer-events:none;"></div>
+    <div style="position:absolute; width:500px; height:500px; background:radial-gradient(circle, rgba(168,85,247,0.06) 0%, transparent 70%); bottom:-80px; left:-80px; pointer-events:none;"></div>
+
+    <div class="auth-card fade-in" style="border-color:rgba(99,102,241,0.3); box-shadow:0 25px 50px rgba(99,102,241,0.15);">
+
+        <!-- Üst şerit -->
+        <div style="position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,#6366f1,#a78bfa); border-radius:20px 20px 0 0;"></div>
+
+        <div class="auth-logo">
+            <span class="icon">⚡</span>
+            <h2 style="background:linear-gradient(135deg,#6366f1,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">
+                Admin Panel
+            </h2>
+            <p>Access to management system</p>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                ❌
+                @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <span>@err.ErrorMessage </span>
+                }
+            </div>
+        }
+
+        <form asp-controller="Admin" asp-action="Login" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <input asp-for="Username" class="form-control" placeholder="admin" id="admin-username"
+                       autocomplete="username"
+                       style="border-color:rgba(99,102,241,0.3);" />
+                <span asp-validation-for="Username" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input asp-for="Password" class="form-control" type="password" placeholder="••••••••" id="admin-password"
+                       autocomplete="current-password"
+                       style="border-color:rgba(99,102,241,0.3);" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn w-100" id="admin-login-submit"
+                    style="background:linear-gradient(135deg,#6366f1,#4f46e5); color:#fff; box-shadow:0 0 20px rgba(99,102,241,0.3);">
+                ⚡ Admin Login
+            </button>
+        </form>
+
+        <div class="auth-divider">or</div>
+
+        <div class="text-center">
+            <a asp-controller="Home" asp-action="Landing" id="back-to-home"
+               style="color:var(--text-secondary); text-decoration:none; font-size:.85rem;">
+                ← Back to home
+            </a>
+        </div>
+
+        <div style="margin-top:1.25rem; padding:.875rem; background:rgba(99,102,241,0.06); border-radius:8px; border:1px solid rgba(99,102,241,0.15);">
+            <p class="text-sm text-muted text-center">
+                🔒 This area is exclusive to authorized administrators.
+            </p>
+        </div>
+    </div>
+</div>

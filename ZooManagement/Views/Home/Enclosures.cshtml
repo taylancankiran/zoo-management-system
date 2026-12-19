@@ -1,0 +1,51 @@
+@using ZooManagement.Models
+@model IEnumerable<Enclosure>
+@{ ViewData["Title"] = "Enclosures"; Layout = "~/Views/Shared/_Layout.cshtml"; var now = DateTime.Now.TimeOfDay; }
+
+<div style="padding:2rem; max-width:1400px; margin:0 auto;">
+    <div class="page-header fade-in">
+        <h1>🏠 Enclosures</h1>
+        <p>Visiting hours, days, and current occupancy status</p>
+    </div>
+
+    @{
+        var grouped = Model.GroupBy(e => e.SpeciesType).OrderByDescending(g => g.Any(e => e.IsOpenNow));
+    }
+
+    @foreach (var group in grouped)
+    {
+        <div style="margin-bottom:1.5rem;">
+            <h3 class="fade-in" style="font-size:1.1rem; font-weight:700; color:var(--accent); margin-bottom:0.75rem;">
+                🐾 @group.Key
+                <span class="badge badge-info" style="font-size:.7rem;">@group.Sum(e => e.CurrentAnimalCount) animals</span>
+            </h3>
+            <div class="enclosure-grid fade-in">
+                @foreach (var enc in group)
+                {
+                    var isOpen = enc.IsOpenNow;
+                    var isOpenToday = enc.IsOpenToday;
+                    <div class="enclosure-card @(isOpen ? "is-open" : "is-closed")">
+                        <div class="enc-status">
+                            @if (isOpen) { <span class="badge badge-open"><span class="live-dot green"></span> Open for Visit</span> }
+                            else if (isOpenToday) { <span class="badge badge-warning"><span class="live-dot red"></span> Out of Hours</span> }
+                            else { <span class="badge badge-closed"><span class="live-dot red"></span> Closed Today</span> }
+                        </div>
+                        <div class="enc-code">@enc.EnclosureCode</div>
+                        <div class="enc-species">@enc.SpeciesType</div>
+                        <div class="enc-capacity">🐾 @enc.CurrentAnimalCount / @enc.Capacity animals</div>
+                        <div class="enc-hours">🕐 @enc.VisitStartTime.ToString(@"hh\:mm") – @enc.VisitEndTime.ToString(@"hh\:mm")</div>
+                        @if (!isOpenToday) {
+                            <div style="margin-top:.75rem;padding:.5rem;background:rgba(239,68,68,.08);border-radius:6px;font-size:.78rem;color:#f87171;">
+                                📅 This enclosure is closed for visits today.
+                            </div>
+                        } else if (!isOpen) {
+                            <div style="margin-top:.75rem;padding:.5rem;background:rgba(245,158,11,.08);border-radius:6px;font-size:.78rem;color:#fbbf24;">
+                                ⏰ Currently outside visiting hours.
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

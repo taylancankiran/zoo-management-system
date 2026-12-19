@@ -1,0 +1,82 @@
+/* ══════════════════════════════════════════════════
+   ZooManage – Base / Reset / Variables / Typography
+   ══════════════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --bg-primary:   #0b1120;
+    --bg-secondary: #111827;
+    --bg-card:      #1a2235;
+    --bg-card-hover:#1e293b;
+    --accent:       #22d3ee;
+    --accent2:      #6366f1;
+    --accent3:      #10b981;
+    --danger:       #ef4444;
+    --warning:      #f59e0b;
+    --success:      #10b981;
+    --text-primary: #f1f5f9;
+    --text-secondary:#94a3b8;
+    --border:       rgba(255,255,255,0.08);
+    --glass:        rgba(255,255,255,0.04);
+    --shadow:       0 4px 24px rgba(0,0,0,0.4);
+    --radius:       12px;
+    --radius-sm:    8px;
+    --transition:   all 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-secondary); }
+::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 9999px; }
+
+.container { max-width: 1300px; margin: 0 auto; padding: 0 2rem; }
+
+/* Utilities */
+.d-flex { display: flex; }
+.align-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-1 { gap: 0.5rem; }
+.gap-2 { gap: 1rem; }
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.mb-2 { margin-bottom: 1rem; }
+.text-center { text-align: center; }
+.text-sm { font-size: 0.8rem; }
+.text-muted { color: var(--text-secondary); }
+.w-100 { width: 100%; }
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeIn 0.4s ease forwards; }
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+}
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.6; transform: scale(0.85); }
+}
+
+.live-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    animation: pulse-dot 1.5s ease infinite;
+}
+.live-dot.green { background: #10b981; box-shadow: 0 0 6px #10b981; }
+.live-dot.red   { background: #ef4444; box-shadow: 0 0 6px #ef4444; }

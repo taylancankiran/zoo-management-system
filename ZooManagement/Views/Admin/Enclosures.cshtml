@@ -1,0 +1,52 @@
+@using ZooManagement.Models
+@model IEnumerable<Enclosure>
+@{ ViewData["Title"] = "Enclosures"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+    <div class="main-content">
+        <div class="page-header d-flex justify-between align-center fade-in">
+            <div><h1>🏠 Enclosures</h1><p>Species-based capacity and visit hours</p></div>
+            <a asp-action="EnclosureCreate" class="btn btn-primary">+ New Enclosure</a>
+        </div>
+        <div class="card fade-in">
+            <div class="card-body table-responsive">
+                <table>
+                    <thead><tr><th>Code</th><th>Species</th><th>Capacity</th><th>Occupancy</th><th>Visit Hours</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var e in Model)
+                        {
+                            <tr>
+                                <td><strong>@e.EnclosureCode</strong></td>
+                                <td><span class="badge badge-info">@e.SpeciesType</span></td>
+                                <td>@e.Capacity</td>
+                                <td>
+                                    @{var pct = e.Capacity > 0 ? (double)e.CurrentAnimalCount / e.Capacity * 100 : 0;}
+                                    <div style="display:flex;align-items:center;gap:.5rem;">
+                                        <div style="background:rgba(255,255,255,0.06);border-radius:9999px;height:6px;width:80px;overflow:hidden;">
+                                            <div style="background:@(pct >= 100 ? "#ef4444" : pct >= 80 ? "#f59e0b" : "#10b981");height:100%;width:@pct%;border-radius:9999px;"></div>
+                                        </div>
+                                        <span style="font-size:.8rem;">@e.CurrentAnimalCount/@e.Capacity</span>
+                                    </div>
+                                </td>
+                                <td>🕐 @e.VisitStartTime.ToString(@"hh\:mm") – @e.VisitEndTime.ToString(@"hh\:mm")</td>
+                                <td>
+                                    @if (e.IsOpenNow) { <span class="badge badge-open"><span class="live-dot green"></span> Open</span> }
+                                    else              { <span class="badge badge-closed"><span class="live-dot red"></span> Closed</span> }
+                                </td>
+                                <td class="d-flex gap-1">
+                                    <a asp-action="EnclosureEdit" asp-route-id="@e.EnclosureCode" class="btn btn-secondary btn-sm">✏️</a>
+                                    <form asp-action="EnclosureDelete" method="post" onsubmit="return confirm('Enclosure and animals inside will be moved to archive. Confirm?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@e.EnclosureCode" />
+                                        <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

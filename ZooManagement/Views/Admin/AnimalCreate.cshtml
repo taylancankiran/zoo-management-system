@@ -1,0 +1,38 @@
+@using ZooManagement.Models
+@model Animal
+@{ ViewData["Title"] = "Add Animal"; Layout = "~/Views/Shared/_Layout.cshtml"; var encs = ViewBag.Enclosures as List<Enclosure>; var teams = ViewBag.Teams as List<Team>; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+    <div class="main-content">
+        <div class="page-header fade-in"><h1>+ New Animal</h1><p>⚠️ Species and enclosure capacity will be checked</p></div>
+        <div class="card fade-in" style="max-width:550px;">
+            <div class="card-body">
+                <form asp-action="AnimalCreate" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="All" class="alert alert-danger"></div>
+                    <div class="form-group"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+                    <div class="form-group"><label asp-for="Species" class="form-label"></label><input asp-for="Species" class="form-control" placeholder="e.g. Lion" /><span asp-validation-for="Species" class="text-danger"></span></div>
+                    <div class="form-group"><label asp-for="Category" class="form-label"></label><input asp-for="Category" class="form-control" placeholder="e.g. Mammal" /><span asp-validation-for="Category" class="text-danger"></span></div>
+                    <div class="form-group">
+                        <label asp-for="EnclosureCode" class="form-label"></label>
+                        <select asp-for="EnclosureCode" class="form-control">
+                            <option value="">-- Select Enclosure --</option>
+                            @if (encs != null) { @foreach (var e in encs) { <option value="@e.EnclosureCode">@e.EnclosureCode – @e.SpeciesType (@e.CurrentAnimalCount/@e.Capacity)</option> } }
+                        </select>
+                        <span asp-validation-for="EnclosureCode" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="TeamID" class="form-label"></label>
+                        <select asp-for="TeamID" class="form-control">
+                            <option value="">-- Select Team (Optional) --</option>
+                            @if (teams != null) { @foreach (var t in teams) { <option value="@t.TeamID">@t.ResponsibleSpecies</option> } }
+                        </select>
+                    </div>
+                    <div class="d-flex gap-1"><button type="submit" class="btn btn-primary">💾 Save</button><a asp-action="Animals" class="btn btn-secondary">Cancel</a></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+

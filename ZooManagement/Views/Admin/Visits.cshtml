@@ -1,0 +1,39 @@
+@using ZooManagement.Models
+@model IEnumerable<Visit>
+@{ ViewData["Title"] = "Visits"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+    <div class="main-content">
+        <div class="page-header d-flex justify-between align-center fade-in">
+            <div><h1>📅 Visits</h1><p>Visit time check is active</p></div>
+            <a asp-action="VisitCreate" class="btn btn-primary">+ New Visit</a>
+        </div>
+        <div class="card fade-in">
+            <div class="card-body table-responsive">
+                <table>
+                    <thead><tr><th>#</th><th>Visitor</th><th>Enclosure</th><th>Date</th><th>Group Size</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var v in Model)
+                        {
+                            <tr>
+                                <td>@v.VisitID</td>
+                                <td><strong>@v.Visitor?.FirstName @v.Visitor?.LastName</strong></td>
+                                <td>@v.EnclosureCode</td>
+                                <td>📅 @v.VisitDate.ToString("dd.MM.yyyy")</td>
+                                <td><span class="badge badge-info">@v.GroupSize people</span></td>
+                                <td>
+                                    <form asp-action="VisitDelete" method="post" onsubmit="return confirm('Visit will be deleted. Do you confirm?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@v.VisitID" />
+                                        <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

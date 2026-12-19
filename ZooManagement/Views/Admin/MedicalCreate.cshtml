@@ -1,0 +1,34 @@
+@using ZooManagement.Models
+@model MedicalRecord
+@{ ViewData["Title"] = "Add Medical Record"; Layout = "~/Views/Shared/_Layout.cshtml"; var animals = ViewBag.Animals as List<Animal>; var staff = ViewBag.Staff as List<Staff>; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+    <div class="main-content">
+        <div class="page-header fade-in"><h1>+ New Medical Record</h1></div>
+        <div class="card fade-in" style="max-width:550px;">
+            <div class="card-body">
+                <form asp-action="MedicalCreate" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="form-group">
+                        <label asp-for="AnimalID" class="form-label"></label>
+                        <select asp-for="AnimalID" class="form-control">
+                            <option value="">-- Select Animal --</option>
+                            @if (animals != null) { @foreach (var a in animals) { <option value="@a.AnimalID">@a.Name (@a.Species)</option> } }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="StaffID" class="form-label"></label>
+                        <select asp-for="StaffID" class="form-control">
+                            <option value="">-- Select Staff (Optional) --</option>
+                            @if (staff != null) { @foreach (var s in staff) { <option value="@s.StaffID">@s.FirstName @s.LastName – @s.Role</option> } }
+                        </select>
+                    </div>
+                    <div class="form-group"><label asp-for="InterventionDate" class="form-label"></label><input asp-for="InterventionDate" class="form-control" type="datetime-local" /><span asp-validation-for="InterventionDate" class="text-danger"></span></div>
+                    <div class="form-group"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="4" placeholder="Intervention description..."></textarea></div>
+                    <div class="d-flex gap-1"><button type="submit" class="btn btn-primary">💾 Save</button><a asp-action="Medical" class="btn btn-secondary">Cancel</a></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

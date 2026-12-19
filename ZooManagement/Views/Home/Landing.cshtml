@@ -1,0 +1,276 @@
+@using ZooManagement.Models
+@{
+    ViewData["Title"] = "Zoo – ZooManage";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var pricings = ViewBag.Pricings as List<Pricing> ?? new List<Pricing>();
+    var busSchedules = ViewBag.BusSchedules as List<BusSchedule> ?? new List<BusSchedule>();
+    var enclosures = ViewBag.Enclosures as List<Enclosure> ?? new List<Enclosure>();
+    var dayNames = new Dictionary<string, string> {
+        {"Monday","Monday"},{"Tuesday","Tuesday"},{"Wednesday","Wednesday"},
+        {"Thursday","Thursday"},{"Friday","Friday"},{"Saturday","Saturday"},{"Sunday","Sunday"}
+    };
+}
+
+<!-- ═══ HERO SECTION ═══ -->
+<section class="hero-section">
+    <div class="hero-overlay"></div>
+    <img src="~/images/hero-banner.png" alt="Zoo" class="hero-bg-image" />
+    <div class="hero-content fade-in">
+        <img src="~/images/logo.png" alt="ZooManage" class="hero-logo" />
+        <h1>Welcome to the Heart of Nature</h1>
+        <p class="hero-subtitle">Meet hundreds of species in Turkey's largest zoo.<br/>Spend an unforgettable day with your family.</p>
+        <div class="hero-buttons">
+            <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg" id="hero-register-btn">
+                🐾 Register Now
+            </a>
+            <a href="#about" class="btn btn-glass btn-lg">
+                Explore ↓
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ STATISTICS ═══ -->
+<section class="stats-section fade-in">
+    <div class="container">
+        <div class="landing-stats-grid">
+            <div class="landing-stat-card">
+                <div class="stat-number">@ViewBag.AnimalCount</div>
+                <div class="stat-text">Total Animals</div>
+            </div>
+            <div class="landing-stat-card">
+                <div class="stat-number">@ViewBag.SpeciesCount</div>
+                <div class="stat-text">Different Species</div>
+            </div>
+            <div class="landing-stat-card">
+                <div class="stat-number">@ViewBag.EnclosureCount</div>
+                <div class="stat-text">Enclosure Areas</div>
+            </div>
+            <div class="landing-stat-card">
+                <div class="stat-number">@(ViewBag.VisitorCount ?? 0)+</div>
+                <div class="stat-text">Happy Visitors</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ ABOUT US ═══ -->
+<section class="about-section" id="about">
+    <div class="container">
+        <div class="section-header fade-in">
+            <h2>🌿 About Us</h2>
+            <p>Meet animals in their natural habitats</p>
+        </div>
+        <div class="about-grid fade-in">
+            <div class="about-card">
+                <div class="about-icon">🦁</div>
+                <h3>Natural Habitats</h3>
+                <p>Our animals live in environments closest to their natural habitats. Every enclosure is carefully designed.</p>
+            </div>
+            <div class="about-card">
+                <div class="about-icon">👨‍⚕️</div>
+                <h3>Expert Veterinary Team</h3>
+                <p>Our experienced veterinary team works 24/7 for the health of our animals.</p>
+            </div>
+            <div class="about-card">
+                <div class="about-icon">🎓</div>
+                <h3>Educational Programs</h3>
+                <p>We organize interactive educational programs for children and adults.</p>
+            </div>
+            <div class="about-card">
+                <div class="about-icon">🌍</div>
+                <h3>Conservation Projects</h3>
+                <p>We carry out international projects for the conservation of endangered species.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ VISIT SCHEDULE ═══ -->
+<section class="visit-schedule-section" id="visit-schedule">
+    <div class="container">
+        <div class="section-header fade-in">
+            <h2>📅 Weekly Visit Calendar</h2>
+            <p>Different enclosures await you every day</p>
+        </div>
+        <div class="schedule-grid fade-in">
+            @foreach (var day in dayNames)
+            {
+                var isToday = DateTime.Now.DayOfWeek.ToString() == day.Key;
+                var openEnclosures = enclosures.Where(e => e.VisitDays != null && e.VisitDays.Contains(day.Key)).ToList();
+                <div class="schedule-day-card @(isToday ? "is-today" : "")">
+                    <div class="day-header">
+                        <span class="day-name">@day.Value</span>
+                        @if (isToday)
+                        {
+                            <span class="badge badge-open"><span class="live-dot green"></span> Today</span>
+                        }
+                    </div>
+                    <div class="day-enclosures">
+                        @if (openEnclosures.Any())
+                        {
+                            @foreach (var enc in openEnclosures)
+                            {
+                                <div class="day-enc-item">
+                                    <span class="enc-badge">@enc.SpeciesType</span>
+                                    <span class="enc-time">@enc.VisitStartTime.ToString(@"hh\:mm") - @enc.VisitEndTime.ToString(@"hh\:mm")</span>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-muted text-sm">Closed</div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ═══ OUR ANIMALS ═══ -->
+<section class="animals-showcase-section">
+    <div class="container">
+        <div class="section-header fade-in">
+            <h2>🐾 Our Enclosures</h2>
+            <p>Explore our enclosures by species</p>
+        </div>
+        <div class="enclosure-grid fade-in">
+            @foreach (var enc in enclosures)
+            {
+                var isOpen = enc.IsOpenNow;
+                <div class="enclosure-card @(isOpen ? "is-open" : "is-closed")">
+                    <div class="enc-status">
+                        @if (isOpen)
+                        {
+                            <span class="badge badge-open"><span class="live-dot green"></span> Open</span>
+                        }
+                        else if (enc.IsOpenToday)
+                        {
+                            <span class="badge badge-warning"><span class="live-dot red"></span> Out of Hours</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-closed"><span class="live-dot red"></span> Closed Today</span>
+                        }
+                    </div>
+                    <div class="enc-code">@enc.EnclosureCode</div>
+                    <div class="enc-species">@enc.SpeciesType</div>
+                    <div class="enc-capacity">🐾 @enc.CurrentAnimalCount / @enc.Capacity animals</div>
+                    <div class="enc-hours">🕐 @enc.VisitStartTime.ToString(@"hh\:mm") – @enc.VisitEndTime.ToString(@"hh\:mm")</div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ═══ PRICING ═══ -->
+<section class="pricing-section" id="pricing">
+    <div class="container">
+        <div class="section-header fade-in">
+            <h2>🎫 Ticket Prices</h2>
+            <p>Choose the package that suits you</p>
+        </div>
+        <div class="pricing-grid fade-in">
+            @foreach (var p in pricings)
+            {
+                var isPopular = p.Category == "Aile" || p.Category == "Family";
+                <div class="pricing-card @(isPopular ? "is-popular" : "")">
+                    @if (isPopular)
+                    {
+                        <div class="popular-badge">⭐ Most Popular</div>
+                    }
+                    <div class="pricing-category">@p.Category</div>
+                    <h3 class="pricing-name">@p.Name</h3>
+                    <div class="pricing-price">
+                        <span class="price-currency">₺</span>
+                        <span class="price-amount">@p.Price.ToString("0")</span>
+                    </div>
+                    <p class="pricing-desc">@p.Description</p>
+                    @if (!string.IsNullOrEmpty(p.Features))
+                    {
+                        <ul class="pricing-features">
+                            @foreach (var feature in p.Features.Split('|'))
+                            {
+                                <li>✓ @feature</li>
+                            }
+                        </ul>
+                    }
+                    <a asp-controller="Account" asp-action="Register" class="btn @(isPopular ? "btn-primary" : "btn-secondary") w-100">
+                        Buy Now
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ═══ BUS SCHEDULES ═══ -->
+<section class="bus-section" id="bus">
+    <div class="container">
+        <div class="section-header fade-in">
+            <h2>🚌 Ring Bus Schedules</h2>
+            <p>Free shuttle lines inside the zoo</p>
+        </div>
+        <div class="bus-grid fade-in">
+            @foreach (var bus in busSchedules)
+            {
+                <div class="bus-card" style="border-top: 3px solid @(bus.ColorCode ?? "#22d3ee");">
+                    <h3 class="bus-route-name" style="color: @(bus.ColorCode ?? "#22d3ee");">@bus.RouteName</h3>
+                    <p class="bus-description">@bus.RouteDescription</p>
+                    @if (!string.IsNullOrEmpty(bus.Stops))
+                    {
+                        <div class="bus-stops">
+                            @foreach (var stop in bus.Stops.Split(','))
+                            {
+                                <span class="bus-stop-badge">📍 @stop.Trim()</span>
+                            }
+                        </div>
+                    }
+                    <div class="bus-times">
+                        <h4>Departure Times</h4>
+                        <div class="time-chips">
+                            @foreach (var time in bus.DepartureTimes.Split(','))
+                            {
+                                <span class="time-chip">@time.Trim()</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ═══ LOGIN CARDS ═══ -->
+<section class="login-section">
+    <div class="container">
+        <div class="section-header fade-in">
+            <h2>🔐 Login</h2>
+            <p>Personalize your experience</p>
+        </div>
+        <div style="display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap;" class="fade-in">
+            <!-- User Login -->
+            <div class="login-card login-card-user">
+                <div class="login-card-accent" style="background:linear-gradient(90deg,#22d3ee,#67e8f9);"></div>
+                <div style="font-size:3rem; margin-bottom:1rem;">🐾</div>
+                <h3>User Login</h3>
+                <p>View enclosures, animals, and book visit appointments.</p>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-primary w-100" id="user-login-btn">Login →</a>
+                <div style="margin-top:.75rem;">
+                    <a asp-controller="Account" asp-action="Register" style="color:var(--accent); text-decoration:none; font-size:.85rem; font-weight:500;" id="user-register-btn">
+                        Don't have an account? Register
+                    </a>
+                </div>
+            </div>
+            <!-- Admin Login -->
+            <div class="login-card login-card-admin">
+                <div class="login-card-accent" style="background:linear-gradient(90deg,#6366f1,#a78bfa);"></div>
+                <div style="font-size:3rem; margin-bottom:1rem;">⚡</div>
+                <h3>Admin Login</h3>
+                <p>Manage all data, perform CRUD operations.</p>
+                <a asp-controller="Admin" asp-action="Login" class="btn btn-accent-purple w-100" id="admin-login-btn">Admin Panel →</a>
+            </div>
+        </div>
+    </div>
+</section>

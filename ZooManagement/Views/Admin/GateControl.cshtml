@@ -1,0 +1,110 @@
+@using ZooManagement.Models
+@model GateControlViewModel
+@{
+    ViewData["Title"] = "Gate Control";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+
+    <div class="main-content">
+        <div class="page-header fade-in">
+            <h1>🎫 Gate Control</h1>
+            <p>Confirm physical entry of visitors with appointments.</p>
+        </div>
+
+        <div class="row">
+            <div class="col-md-5">
+                <!-- Search and Entry Form -->
+                <div class="card fade-in" style="margin-bottom: 1.5rem;">
+                    <div class="card-header">
+                        <span class="card-title">🔍 Query Appointment & Confirm Entry</span>
+                    </div>
+                    <div class="card-body">
+                        @if (Model.Message != null)
+                        {
+                            <div class="alert @(Model.IsSuccess ? "alert-success" : "alert-danger")" style="margin-bottom: 1rem;">
+                                @Model.Message
+                            </div>
+                        }
+
+                        <form asp-action="GateControl" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="form-group" style="margin-bottom: 1rem;">
+                                <label class="form-label">Appointment ID</label>
+                                <div style="display: flex; gap: 0.5rem;">
+                                <input type="number" name="appointmentId" class="form-control" placeholder="e.g. 1001" required value="@(Model.FoundAppointment?.AppointmentID)" />
+                                </div>
+                                <small class="text-muted">Enter the number on the user's ticket/appointment.</small>
+                            </div>
+                            
+                            <div class="form-group" style="margin-bottom: 1rem;">
+                                <label class="form-label">Notes (Optional)</label>
+                                <input type="text" name="notes" class="form-control" placeholder="e.g. Entered with stroller etc." />
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Confirm Entry</button>
+                        </form>
+                    </div>
+                </div>
+
+                @if (Model.FoundAppointment != null && !Model.IsSuccess)
+                {
+                    <div class="card fade-in" style="border: 1px solid var(--accent); background: rgba(34,211,238,0.05);">
+                        <div class="card-body">
+                            <h4 style="color: var(--accent); margin-bottom: 0.5rem;">Appointment Detail (#@Model.FoundAppointment.AppointmentID)</h4>
+                            <p><strong>User:</strong> @Model.FoundAppointment.User?.Username</p>
+                            <p><strong>Enclosure:</strong> @Model.FoundAppointment.EnclosureCode</p>
+                            <p><strong>Date:</strong> @Model.FoundAppointment.AppointmentDate.ToString("dd.MM.yyyy") @Model.FoundAppointment.AppointmentTime.ToString(@"hh\:mm")</p>
+                            <p><strong>Status:</strong> @Model.FoundAppointment.Status</p>
+                            <p><strong>Payment:</strong> @(Model.FoundAppointment.IsPaid ? "✅ Paid" : "❌ Unpaid")</p>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="col-md-7">
+                <!-- Recent Entries List -->
+                <div class="card fade-in">
+                    <div class="card-header d-flex justify-between align-center">
+                        <span class="card-title">🕒 Recent Entries</span>
+                        <span class="badge badge-info">Today: @Model.RecentEntries.Count(g => g.EntryTime.Date == DateTime.Today)</span>
+                    </div>
+                    <div class="card-body table-responsive" style="max-height: 500px; overflow-y: auto;">
+                        @if (Model.RecentEntries.Any())
+                        {
+                            <table style="font-size: 0.9rem;">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Appt #</th>
+                                        <th>Visitor</th>
+                                        <th>Enclosure</th>
+                                        <th>Gate Staff</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var entry in Model.RecentEntries)
+                                    {
+                                        <tr>
+                                            <td><strong>@entry.EntryTime.ToString("HH:mm")</strong><br/><small class="text-muted">@entry.EntryTime.ToString("dd.MM")</small></td>
+                                            <td>#@entry.AppointmentID</td>
+                                            <td>@(entry.Appointment?.User?.Username ?? "–")</td>
+                                            <td><span class="badge badge-secondary">@(entry.Appointment?.EnclosureCode ?? "–")</span></td>
+                                            <td>@entry.CheckedInBy</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <p class="text-muted text-center" style="padding: 2rem;">No entry records found yet.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

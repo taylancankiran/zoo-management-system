@@ -1,0 +1,39 @@
+@using ZooManagement.Models
+@model IEnumerable<Team>
+@{ ViewData["Title"] = "Teams"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div class="admin-layout">
+    @await Html.PartialAsync("_AdminSidebar")
+    <div class="main-content">
+        <div class="page-header d-flex justify-between align-center fade-in">
+            <div><h1>🤝 Teams</h1><p>All caretaker teams</p></div>
+            <a asp-action="TeamCreate" class="btn btn-primary">+ New Team</a>
+        </div>
+        <div class="card fade-in">
+            <div class="card-body table-responsive">
+                <table>
+                    <thead><tr><th>#</th><th>Responsible Species</th><th>Staff</th><th>Animals</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var t in Model)
+                        {
+                            <tr>
+                                <td>@t.TeamID</td>
+                                <td><strong>@t.ResponsibleSpecies</strong></td>
+                                <td><span class="badge badge-info">@t.StaffCount</span></td>
+                                <td><span class="badge badge-info">@t.AnimalCount</span></td>
+                                <td class="d-flex gap-1">
+                                    <a asp-action="TeamEdit" asp-route-id="@t.TeamID" class="btn btn-secondary btn-sm">✏️ Edit</a>
+                                    <form asp-action="TeamDelete" method="post" onsubmit="return confirm('Are you sure you want to delete?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@t.TeamID" />
+                                        <button type="submit" class="btn btn-danger btn-sm">🗑️ Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

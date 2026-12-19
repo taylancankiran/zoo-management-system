@@ -1,0 +1,25 @@
+@using ZooManagement.Models
+@model IEnumerable<Staff>
+@{ ViewData["Title"] = "Personel"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<div style="padding:2rem; max-width:1400px; margin:0 auto;">
+    <div class="page-header fade-in"><h1>👤 Personel</h1><p>Bakıcılar ve veterinerler</p></div>
+    <div class="card fade-in">
+        <div class="card-body table-responsive">
+            <table>
+                <thead><tr><th>Ad Soyad</th><th>Görev</th><th>Takım</th><th>İletişim</th></tr></thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td><strong>@s.FirstName @s.LastName</strong></td>
+                            <td><span class="badge badge-info">@s.Role</span></td>
+                            <td>@(s.Team?.ResponsibleSpecies ?? "Takımsız")</td>
+                            <td>@(s.ContactInfo ?? "–")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
